@@ -144,6 +144,7 @@ const NAV = [
   ["/#sobre", "Sobre"],
   ["/#tratamento", "Tratamento"],
   ["/blog/", "Blog"],
+  ["/auto-hipnose/", "Auto-hipnose"],
   ["/#duvidas", "Dúvidas"],
   ["/inscreva-se/", "Inscreva-se"],
 ];
@@ -527,6 +528,30 @@ function pagina404() {
   });
 }
 
+function paginaAudio() {
+  const arquivo = "/audio/fechando-abas-auto-hipnose.m4a";
+  return layout({
+    titulo: "Fechando Abas: áudio de auto-hipnose",
+    descricao: "Áudio de auto-hipnose gravado pelo Dr. Rodrigo Vieira, com cerca de 8 minutos. Ouça aqui ou baixe gratuitamente.",
+    url: "/auto-hipnose/",
+    corpoClasse: "pg-audio",
+    conteudo: `<section class="blog-topo">
+  <span class="sobretitulo">Áudio gratuito</span>
+  <h1>Fechando Abas</h1>
+  <p>Um áudio de auto-hipnose gravado por mim, com cerca de 8 minutos. Ouça aqui mesmo ou baixe para ouvir quando quiser.</p>
+</section>
+<section class="secao">
+  <div class="audio-card">
+    <audio controls preload="metadata" src="${arquivo}">Seu navegador não toca este áudio. Use o botão abaixo para baixar o arquivo.</audio>
+    <div class="acoes acoes--centro">
+      <a class="btn" href="${arquivo}" download="Fechando-Abas-Auto-Hipnose.m4a">Baixar o áudio</a>
+    </div>
+    <p class="audio-card__nota">Ouça num lugar tranquilo, de preferência com fones. Não use enquanto dirige ou faz qualquer atividade que exija atenção. O áudio não substitui o acompanhamento com um profissional.</p>
+  </div>
+</section>`,
+  });
+}
+
 function paginaInscricao() {
   return layout({
     titulo: "Inscreva-se",
@@ -567,7 +592,7 @@ function paginaObrigado() {
 // Painel de visitas (endereço não divulgado; os números vêm de /api/visitas)
 function paginaVisitas() {
   // nomes legíveis para os endereços (o painel mostra o título no lugar do caminho)
-  const titulos = { "/": "Página inicial", "/blog/": "Blog", "/inscreva-se/": "Formulário de inscrição", "/inscreva-se/obrigado/": "Inscrição enviada (obrigado)" };
+  const titulos = { "/": "Página inicial", "/blog/": "Blog", "/auto-hipnose/": "Áudio de auto-hipnose", "/inscreva-se/": "Formulário de inscrição", "/inscreva-se/obrigado/": "Inscrição enviada (obrigado)" };
   posts.forEach((p) => { titulos[p.url] = p.titulo; });
   const titulosJson = JSON.stringify(titulos).replace(/</g, "\\u003c");
   return layout({
@@ -698,12 +723,13 @@ posts.forEach((p) => {
 gravar("index.html", paginaInicial(posts));
 gravar("blog/index.html", paginaBlog(posts));
 posts.forEach((p) => gravar(`blog/${p.slug}/index.html`, paginaPost(p, posts)));
+gravar("auto-hipnose/index.html", paginaAudio());
 gravar("inscreva-se/index.html", paginaInscricao());
 gravar("inscreva-se/obrigado/index.html", paginaObrigado());
 gravar("visitas/index.html", paginaVisitas());
 gravar("404.html", pagina404());
 
-const urls = ["/", "/blog/", "/inscreva-se/", ...posts.map((p) => p.url)];
+const urls = ["/", "/blog/", "/auto-hipnose/", "/inscreva-se/", ...posts.map((p) => p.url)];
 gravar("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${abs(u)}</loc></url>`).join("\n")}\n</urlset>\n`);
 gravar("robots.txt", `User-agent: *\nDisallow: /admin/\nDisallow: /visitas/\nSitemap: ${abs("/sitemap.xml")}\n`);
 
