@@ -34,3 +34,17 @@ CREATE TABLE IF NOT EXISTS jogo (
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (dia, de, evento)
 );
+CREATE TABLE IF NOT EXISTS audio_pedidos (
+  email TEXT PRIMARY KEY,
+  nome TEXT NOT NULL,
+  dia TEXT NOT NULL,
+  criado TEXT NOT NULL,
+  ultimo TEXT NOT NULL,
+  pedidos INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS audio_eventos (
+  dia TEXT NOT NULL,
+  evento TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (dia, evento)
+);

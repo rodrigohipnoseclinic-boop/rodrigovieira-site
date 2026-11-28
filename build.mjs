@@ -545,18 +545,13 @@ function paginaAudio() {
     <p>Gravei este áudio para esse momento. É uma auto-hipnose guiada, de cerca de 8 minutos, para quem está com pensamentos intrusivos ou com coisas demais na cabeça e não consegue relaxar agora. A ideia é ir fechando essas abas uma a uma e dar um descanso para a mente.</p>
     <p>Para receber, deixe seu nome e e-mail abaixo. Você vai direto para a página onde pode ouvir e baixar o áudio, de graça.</p>
   </div>
-  ${site.formulario_chave ? `<form class="form-inscricao" method="POST" action="https://api.web3forms.com/submit">
-    <input type="hidden" name="access_key" value="${esc(site.formulario_chave)}">
-    <input type="hidden" name="subject" value="Novo pedido do áudio Fechando Abas">
-    <input type="hidden" name="from_name" value="${esc(site.nome)}">
-    <input type="hidden" name="origem" value="Áudio Fechando Abas">
-    <input type="hidden" name="redirect" value="${abs("/auto-hipnose/obrigado/")}">
+  <form class="form-inscricao" method="POST" action="/api/audio">
     <input type="checkbox" name="botcheck" class="escondido" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label>Nome<input type="text" name="nome" autocomplete="name" required></label>
-    <label>E-mail<input type="email" name="email" autocomplete="email" required></label>
+    <label>Nome<input type="text" name="nome" autocomplete="name" maxlength="80" required></label>
+    <label>E-mail<input type="email" name="email" autocomplete="email" maxlength="120" required></label>
     <label class="form-inscricao__ok"><input type="checkbox" name="autorizo" value="sim" required> Autorizo o ${esc(site.nome)} a entrar em contato comigo com novidades. Posso pedir para sair quando quiser.</label>
     <button class="btn" type="submit">Receber o áudio</button>
-  </form>` : `<div class="form-inscricao"><p>Para receber o áudio, fale comigo pelo WhatsApp.</p><a class="btn" href="${waLink()}" target="_blank" rel="noopener">${ICON_WA}Chamar no WhatsApp</a></div>`}
+  </form>
 </section>`,
   });
 }
@@ -586,7 +581,20 @@ function paginaAudioObrigado() {
   <div class="audio-texto prosa">
     <p>Se a cabeça cheia aparece com frequência, o áudio ajuda no momento, mas vale entender de onde ela vem. Escrevi sobre ansiedade, pânico e hipnose clínica no <a href="/blog/">blog</a>.</p>
   </div>
-</section>`,
+</section>
+<script>
+(function () {
+  var ouviu = false;
+  function ev(n) {
+    try { if (localStorage.getItem("rv-dono") === "1") return; } catch (e) {} // o dono não entra na conta
+    try { if (navigator.sendBeacon) navigator.sendBeacon("/api/audio-evento", n); else fetch("/api/audio-evento", { method: "POST", body: n, keepalive: true }); } catch (e) {}
+  }
+  var a = document.querySelector(".audio-card audio");
+  if (a) a.addEventListener("play", function () { if (!ouviu) { ouviu = true; ev("ouviu"); } });
+  var b = document.querySelector(".audio-card a[download]");
+  if (b) b.addEventListener("click", function () { ev("download"); });
+})();
+</script>`,
   });
 }
 
@@ -658,6 +666,11 @@ function paginaVisitas() {
   <div class="visitas-num" id="j-num"><p class="centro">Carregando…</p></div>
   <h2>Por convite <small>(últimos 30 dias · o nome vem do link ?de=nome que você gera no jogo)</small></h2>
   <ol class="visitas-pag" id="j-de"></ol>
+  <h2>Áudio Fechando Abas <small>(downloads = cliques no botão de baixar · e-mails = pessoas diferentes que pediram)</small></h2>
+  <div class="visitas-num" id="a-num"><p class="centro">Carregando…</p></div>
+  <h2>Quem pediu o áudio <small>(dado pessoal: use só para o que a pessoa autorizou)</small></h2>
+  <div class="acoes"><button class="btn btn--linha" type="button" id="a-copiar">Copiar e-mails</button><button class="btn btn--linha" type="button" id="a-csv">Baixar lista (CSV)</button></div>
+  <ol class="visitas-pag" id="a-lista"></ol>
 </section>
 <script>
 try { localStorage.setItem("rv-dono", "1"); } catch (e) {} // quem abre o painel é o dono: este navegador deixa de ser contado
@@ -736,6 +749,33 @@ fetch("/api/visitas").then(function (r) { return r.json(); }).then(function (d) 
     var ks = Object.keys(por).sort(function (a, b) { return por[b].abriu - por[a].abriu; });
     document.getElementById("j-de").innerHTML = ks.length ? ks.map(function (k) { var o = por[k]; return '<li><span>' + esc(k) + '</span><b>' + o.abriu + ' <small>abriram · ' + o.jogou + ' jogaram · ' + o.instalou + ' instalaram · ' + o.fase + ' fases</small></b></li>'; }).join("") : "<li>Ainda sem dados do jogo.</li>";
   }).catch(function () { document.getElementById("j-num").innerHTML = '<p class="centro">Não foi possível carregar os números do jogo.</p>'; });
+})();
+(function () {
+  fetch("/api/audio").then(function (r) { if (!r.ok) throw new Error("sem acesso"); return r.json(); }).then(function (d) {
+    function ini(n) { return new Date(Date.now() - (n - 1) * 864e5).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }); }
+    function ev(n, e) { var i = ini(n), t = 0; d.eventos.forEach(function (x) { if (x.evento === e && x.dia >= i) t += x.n; }); return t; }
+    function novos(n) { var i = ini(n), t = 0; d.pedidos.forEach(function (x) { if (x.dia >= i) t += 1; }); return t; }
+    document.getElementById("a-num").innerHTML = [["Hoje", 1], ["7 dias", 7], ["30 dias", 30], ["90 dias", 90]].map(function (b) {
+      return '<div><span>' + b[0] + '</span><strong>' + ev(b[1], "download") + '</strong><small>downloads · ' + novos(b[1]) + ' e-mails novos · ' + ev(b[1], "ouviu") + ' ouviram</small></div>';
+    }).join("");
+    var L = d.pedidos;
+    function data(x) { return new Date(x).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }); }
+    document.getElementById("a-lista").innerHTML = L.length ? L.map(function (x) {
+      return '<li><span>' + esc(x.nome) + ' · ' + esc(x.email) + '</span><b>' + data(x.criado) + (x.pedidos > 1 ? ' <small>' + x.pedidos + ' pedidos</small>' : '') + '</b></li>';
+    }).join("") : "<li>Ainda ninguém pediu o áudio.</li>";
+    document.getElementById("a-copiar").onclick = function () {
+      var txt = L.map(function (x) { return x.email; }).join(", "), bt = this;
+      function ok() { bt.textContent = "E-mails copiados"; setTimeout(function () { bt.textContent = "Copiar e-mails"; }, 2500); }
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok); else { var t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); ok(); }
+    };
+    function cel(v) { v = String(v == null ? "" : v); if (/^[=+@-]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+    document.getElementById("a-csv").onclick = function () {
+      var nl = String.fromCharCode(13, 10);
+      var linhas = [["Nome", "E-mail", "Primeiro pedido", "Último pedido", "Pedidos"]].concat(L.map(function (x) { return [x.nome, x.email, data(x.criado), data(x.ultimo), x.pedidos]; }));
+      var blob = new Blob(["\ufeff" + linhas.map(function (l) { return l.map(cel).join(";"); }).join(nl)], { type: "text/csv;charset=utf-8" });
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pedidos-audio-fechando-abas.csv"; document.body.appendChild(a); a.click(); a.remove();
+    };
+  }).catch(function () { document.getElementById("a-num").innerHTML = '<p class="centro">Não foi possível carregar os números do áudio. Se a senha do painel não estiver cadastrada, os e-mails ficam bloqueados de propósito.</p>'; });
 })();
 </script>`,
   });
