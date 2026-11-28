@@ -389,3 +389,5 @@ p{margin:0 0 1em}
 .audio-card{max-width:620px;margin:0 auto;text-align:center;background:var(--c-branco);border:1px solid rgba(0,0,0,.08);border-radius:18px;padding:clamp(1.4rem,4vw,2.2rem)}
 .audio-card audio{width:100%;margin:0 0 1.2rem}
 .audio-card__nota{font-size:.9rem;color:var(--c-suave);margin:1.4rem 0 0}
+.audio-texto{max-width:680px;margin:0 auto 2rem}
+.audio-card__baixar{margin:0 0 1.2rem}

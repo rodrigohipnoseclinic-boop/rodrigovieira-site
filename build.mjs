@@ -531,22 +531,31 @@ function pagina404() {
 function paginaAudio() {
   const arquivo = "/audio/fechando-abas-auto-hipnose.m4a";
   return layout({
-    titulo: "Fechando Abas: áudio de auto-hipnose",
-    descricao: "Áudio de auto-hipnose gravado pelo Dr. Rodrigo Vieira, com cerca de 8 minutos. Ouça aqui ou baixe gratuitamente.",
+    titulo: "Fechando Abas: áudio de auto-hipnose para a mente cheia",
+    descricao: "Áudio de auto-hipnose de cerca de 8 minutos para quem está com pensamentos intrusivos ou a cabeça cheia e não consegue relaxar. Ouça aqui ou baixe de graça.",
     url: "/auto-hipnose/",
     corpoClasse: "pg-audio",
     conteudo: `<section class="blog-topo">
   <span class="sobretitulo">Áudio gratuito</span>
   <h1>Fechando Abas</h1>
-  <p>Um áudio de auto-hipnose gravado por mim, com cerca de 8 minutos. Ouça aqui mesmo ou baixe para ouvir quando quiser.</p>
+  <p>Auto-hipnose para quem está com a cabeça cheia e não consegue desligar.</p>
 </section>
 <section class="secao">
+  <div class="audio-texto prosa">
+    <p>Você deita ou senta para descansar e a cabeça continua a mil. Um pensamento puxa outro, e de repente você está repassando a lista de amanhã ou uma conversa de anos atrás. Parece um navegador com abas demais abertas: você nem está lendo nenhuma, mas o computador inteiro fica lento.</p>
+    <p>Gravei este áudio para esse momento. É uma auto-hipnose guiada, de cerca de 8 minutos, para quem está com pensamentos intrusivos ou com coisas demais na cabeça e não consegue relaxar agora. A ideia é ir fechando essas abas uma a uma e dar um descanso para a mente.</p>
+    <p>Pode ouvir à noite ou em qualquer pausa do dia em que a cabeça não para. Procure um lugar onde ninguém te interrompa, use fones se puder e deixe tocar até o final.</p>
+  </div>
   <div class="audio-card">
     <audio controls preload="metadata" src="${arquivo}">Seu navegador não toca este áudio. Use o botão abaixo para baixar o arquivo.</audio>
+    <p class="audio-card__baixar">Se preferir guardar no celular para ouvir sem internet ou na hora em que precisar, é só baixar. É gratuito e não pede cadastro.</p>
     <div class="acoes acoes--centro">
       <a class="btn" href="${arquivo}" download="Fechando-Abas-Auto-Hipnose.m4a">Baixar o áudio</a>
     </div>
-    <p class="audio-card__nota">Ouça num lugar tranquilo, de preferência com fones. Não use enquanto dirige ou faz qualquer atividade que exija atenção. O áudio não substitui o acompanhamento com um profissional.</p>
+    <p class="audio-card__nota">No iPhone, o arquivo fica salvo no app Arquivos. Não ouça enquanto dirige ou faz qualquer atividade que exija atenção. O áudio não substitui o acompanhamento com um profissional.</p>
+  </div>
+  <div class="audio-texto prosa">
+    <p>Se a cabeça cheia aparece com frequência, o áudio ajuda no momento, mas vale entender de onde ela vem. Escrevi sobre ansiedade, pânico e hipnose clínica no <a href="/blog/">blog</a>.</p>
   </div>
 </section>`,
   });
