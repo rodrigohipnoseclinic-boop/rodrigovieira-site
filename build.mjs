@@ -529,10 +529,9 @@ function pagina404() {
 }
 
 function paginaAudio() {
-  const arquivo = "/audio/fechando-abas-auto-hipnose.m4a";
   return layout({
     titulo: "Fechando Abas: áudio de auto-hipnose para a mente cheia",
-    descricao: "Áudio de auto-hipnose de cerca de 8 minutos para quem está com pensamentos intrusivos ou a cabeça cheia e não consegue relaxar. Ouça aqui ou baixe de graça.",
+    descricao: "Áudio de auto-hipnose de cerca de 8 minutos para quem está com pensamentos intrusivos ou a cabeça cheia e não consegue relaxar. Receba de graça.",
     url: "/auto-hipnose/",
     corpoClasse: "pg-audio",
     conteudo: `<section class="blog-topo">
@@ -544,11 +543,41 @@ function paginaAudio() {
   <div class="audio-texto prosa">
     <p>Você deita ou senta para descansar e a cabeça continua a mil. Um pensamento puxa outro, e de repente você está repassando a lista de amanhã ou uma conversa de anos atrás. Parece um navegador com abas demais abertas: você nem está lendo nenhuma, mas o computador inteiro fica lento.</p>
     <p>Gravei este áudio para esse momento. É uma auto-hipnose guiada, de cerca de 8 minutos, para quem está com pensamentos intrusivos ou com coisas demais na cabeça e não consegue relaxar agora. A ideia é ir fechando essas abas uma a uma e dar um descanso para a mente.</p>
-    <p>Pode ouvir à noite ou em qualquer pausa do dia em que a cabeça não para. Procure um lugar onde ninguém te interrompa, use fones se puder e deixe tocar até o final.</p>
+    <p>Para receber, deixe seu nome e e-mail abaixo. Você vai direto para a página onde pode ouvir e baixar o áudio, de graça.</p>
   </div>
+  ${site.formulario_chave ? `<form class="form-inscricao" method="POST" action="https://api.web3forms.com/submit">
+    <input type="hidden" name="access_key" value="${esc(site.formulario_chave)}">
+    <input type="hidden" name="subject" value="Novo pedido do áudio Fechando Abas">
+    <input type="hidden" name="from_name" value="${esc(site.nome)}">
+    <input type="hidden" name="origem" value="Áudio Fechando Abas">
+    <input type="hidden" name="redirect" value="${abs("/auto-hipnose/obrigado/")}">
+    <input type="checkbox" name="botcheck" class="escondido" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label>Nome<input type="text" name="nome" autocomplete="name" required></label>
+    <label>E-mail<input type="email" name="email" autocomplete="email" required></label>
+    <label class="form-inscricao__ok"><input type="checkbox" name="autorizo" value="sim" required> Autorizo o ${esc(site.nome)} a entrar em contato comigo com novidades. Posso pedir para sair quando quiser.</label>
+    <button class="btn" type="submit">Receber o áudio</button>
+  </form>` : `<div class="form-inscricao"><p>Para receber o áudio, fale comigo pelo WhatsApp.</p><a class="btn" href="${waLink()}" target="_blank" rel="noopener">${ICON_WA}Chamar no WhatsApp</a></div>`}
+</section>`,
+  });
+}
+
+// Página liberada depois do cadastro: não aparece no menu, no sitemap nem no Google
+function paginaAudioObrigado() {
+  const arquivo = "/audio/fechando-abas-971e985b5332.m4a";
+  return layout({
+    titulo: "Seu áudio: Fechando Abas",
+    url: "/auto-hipnose/obrigado/",
+    extraHead: '<meta name="robots" content="noindex">',
+    corpoClasse: "pg-audio",
+    conteudo: `<section class="blog-topo">
+  <span class="sobretitulo">Tudo certo</span>
+  <h1>Aqui está o seu áudio</h1>
+  <p>Procure um lugar onde ninguém te interrompa, use fones se puder e deixe tocar até o final.</p>
+</section>
+<section class="secao">
   <div class="audio-card">
     <audio controls preload="metadata" src="${arquivo}">Seu navegador não toca este áudio. Use o botão abaixo para baixar o arquivo.</audio>
-    <p class="audio-card__baixar">Se preferir guardar no celular para ouvir sem internet ou na hora em que precisar, é só baixar. É gratuito e não pede cadastro.</p>
+    <p class="audio-card__baixar">Se preferir guardar no celular para ouvir sem internet ou na hora em que precisar, é só baixar.</p>
     <div class="acoes acoes--centro">
       <a class="btn" href="${arquivo}" download="Fechando-Abas-Auto-Hipnose.m4a">Baixar o áudio</a>
     </div>
@@ -601,7 +630,7 @@ function paginaObrigado() {
 // Painel de visitas (endereço não divulgado; os números vêm de /api/visitas)
 function paginaVisitas() {
   // nomes legíveis para os endereços (o painel mostra o título no lugar do caminho)
-  const titulos = { "/": "Página inicial", "/blog/": "Blog", "/auto-hipnose/": "Áudio de auto-hipnose", "/inscreva-se/": "Formulário de inscrição", "/inscreva-se/obrigado/": "Inscrição enviada (obrigado)" };
+  const titulos = { "/": "Página inicial", "/blog/": "Blog", "/auto-hipnose/": "Áudio de auto-hipnose", "/auto-hipnose/obrigado/": "Áudio liberado (depois do cadastro)", "/inscreva-se/": "Formulário de inscrição", "/inscreva-se/obrigado/": "Inscrição enviada (obrigado)" };
   posts.forEach((p) => { titulos[p.url] = p.titulo; });
   const titulosJson = JSON.stringify(titulos).replace(/</g, "\\u003c");
   return layout({
@@ -733,6 +762,7 @@ gravar("index.html", paginaInicial(posts));
 gravar("blog/index.html", paginaBlog(posts));
 posts.forEach((p) => gravar(`blog/${p.slug}/index.html`, paginaPost(p, posts)));
 gravar("auto-hipnose/index.html", paginaAudio());
+gravar("auto-hipnose/obrigado/index.html", paginaAudioObrigado());
 gravar("inscreva-se/index.html", paginaInscricao());
 gravar("inscreva-se/obrigado/index.html", paginaObrigado());
 gravar("visitas/index.html", paginaVisitas());
