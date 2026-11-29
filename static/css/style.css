@@ -391,3 +391,4 @@ p{margin:0 0 1em}
 .audio-card__nota{font-size:.9rem;color:var(--c-suave);margin:1.4rem 0 0}
 .audio-texto{max-width:680px;margin:0 auto 2rem}
 .audio-card__baixar{margin:0 0 1.2rem}
+.form-inscricao__aviso{font-size:.82rem;line-height:1.45;opacity:.75;margin:0;text-align:center}

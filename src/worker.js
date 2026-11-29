@@ -147,7 +147,7 @@ async function pedirAudio(req, env) {
   if (f.get("botcheck")) return ir("/"); // campo escondido preenchido: é robô
   const nome = String(f.get("nome") || "").trim().slice(0, 80);
   const email = String(f.get("email") || "").trim().toLowerCase().slice(0, 120);
-  if (!nome || !EMAIL_OK.test(email) || f.get("autorizo") !== "sim") return ir("/auto-hipnose/");
+  if (!EMAIL_OK.test(email)) return ir("/auto-hipnose/"); // nome é opcional; a autorização vem do aviso ao lado do botão
   try {
     await garantirTabelasAudio(env);
     await env.visitas.prepare(

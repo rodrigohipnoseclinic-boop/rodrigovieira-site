@@ -543,14 +543,13 @@ function paginaAudio() {
   <div class="audio-texto prosa">
     <p>Você deita ou senta para descansar e a cabeça continua a mil. Um pensamento puxa outro, e de repente você está repassando a lista de amanhã ou uma conversa de anos atrás. Parece um navegador com abas demais abertas: você nem está lendo nenhuma, mas o computador inteiro fica lento.</p>
     <p>Gravei este áudio para esse momento. É uma auto-hipnose guiada, de cerca de 8 minutos, para quem está com pensamentos intrusivos ou com coisas demais na cabeça e não consegue relaxar agora. A ideia é ir fechando essas abas uma a uma e dar um descanso para a mente.</p>
-    <p>Para receber, deixe seu nome e e-mail abaixo. Você vai direto para a página onde pode ouvir e baixar o áudio, de graça.</p>
+    <p>Para receber, deixe seu e-mail abaixo. Você vai direto para a página onde pode ouvir e baixar o áudio, de graça.</p>
   </div>
   <form class="form-inscricao" method="POST" action="/api/audio">
     <input type="checkbox" name="botcheck" class="escondido" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label>Nome<input type="text" name="nome" autocomplete="name" maxlength="80" required></label>
-    <label>E-mail<input type="email" name="email" autocomplete="email" maxlength="120" required></label>
-    <label class="form-inscricao__ok"><input type="checkbox" name="autorizo" value="sim" required> Autorizo o ${esc(site.nome)} a entrar em contato comigo com novidades. Posso pedir para sair quando quiser.</label>
+    <label>Seu melhor e-mail<input type="email" name="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" maxlength="120" required></label>
     <button class="btn" type="submit">Receber o áudio</button>
+    <p class="form-inscricao__aviso">Ao pedir o áudio, você autoriza o ${esc(site.nome)} a entrar em contato com novidades por e-mail. Você pode pedir para sair quando quiser.</p>
   </form>
 </section>`,
   });
@@ -761,7 +760,7 @@ fetch("/api/visitas").then(function (r) { return r.json(); }).then(function (d) 
     var L = d.pedidos;
     function data(x) { return new Date(x).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }); }
     document.getElementById("a-lista").innerHTML = L.length ? L.map(function (x) {
-      return '<li><span>' + esc(x.nome) + ' · ' + esc(x.email) + '</span><b>' + data(x.criado) + (x.pedidos > 1 ? ' <small>' + x.pedidos + ' pedidos</small>' : '') + '</b></li>';
+      return '<li><span>' + (x.nome ? esc(x.nome) + ' · ' : '') + esc(x.email) + '</span><b>' + data(x.criado) + (x.pedidos > 1 ? ' <small>' + x.pedidos + ' pedidos</small>' : '') + '</b></li>';
     }).join("") : "<li>Ainda ninguém pediu o áudio.</li>";
     document.getElementById("a-copiar").onclick = function () {
       var txt = L.map(function (x) { return x.email; }).join(", "), bt = this;
