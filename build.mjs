@@ -144,7 +144,7 @@ const NAV = [
   ["/#sobre", "Sobre"],
   ["/#tratamento", "Tratamento"],
   ["/blog/", "Blog"],
-  ["/auto-hipnose/", "Auto-hipnose"],
+  ["/audios/", "Áudios grátis"],
   ["/#duvidas", "Dúvidas"],
   ["/inscreva-se/", "Inscreva-se"],
 ];
@@ -528,24 +528,61 @@ function pagina404() {
   });
 }
 
-function paginaAudio() {
-  return layout({
+// Áudios gratuitos: cada um tem uma página de cadastro (/slug/) e uma página liberada (/slug/obrigado/).
+// Para incluir outro: acrescente aqui, ponha o arquivo em static/audio/ e inclua o slug em AUDIOS de src/worker.js.
+const AUDIOS = [
+  {
+    slug: "auto-hipnose",
+    nome: "Fechando Abas",
+    duracao: "8 min",
+    sobre: "Auto-hipnose para quem está com a cabeça cheia e não consegue desligar.",
     titulo: "Fechando Abas: áudio de auto-hipnose para a mente cheia",
     descricao: "Áudio de auto-hipnose de cerca de 8 minutos para quem está com pensamentos intrusivos ou a cabeça cheia e não consegue relaxar. Receba de graça.",
-    url: "/auto-hipnose/",
+    arquivo: "/audio/fechando-abas-971e985b5332.m4a",
+    baixar: "Fechando-Abas-Auto-Hipnose.m4a",
+    textos: [
+      "Você deita ou senta para descansar e a cabeça continua a mil. Um pensamento puxa outro, e de repente você está repassando a lista de amanhã ou uma conversa de anos atrás. Parece um navegador com abas demais abertas: você nem está lendo nenhuma, mas o computador inteiro fica lento.",
+      "Gravei este áudio para esse momento. É uma auto-hipnose guiada, de cerca de 8 minutos, para quem está com pensamentos intrusivos ou com coisas demais na cabeça e não consegue relaxar agora. A ideia é ir fechando essas abas uma a uma e dar um descanso para a mente.",
+    ],
+    ouvir: "Procure um lugar onde ninguém te interrompa, use fones se puder e deixe tocar até o final.",
+    final: 'Se a cabeça cheia aparece com frequência, o áudio ajuda no momento, mas vale entender de onde ela vem. Escrevi sobre ansiedade, pânico e hipnose clínica no <a href="/blog/">blog</a>.',
+  },
+  {
+    slug: "insonia",
+    nome: "Insônia",
+    duracao: "11 min",
+    sobre: "Auto-hipnose para as noites em que o sono não vem.",
+    titulo: "Insônia: áudio de auto-hipnose para dormir",
+    descricao: "Áudio de auto-hipnose de cerca de 11 minutos para quem está com insônia e não consegue pegar no sono. Receba de graça.",
+    arquivo: "/audio/insonia-73e471a98094.mp3",
+    baixar: "Insonia-Auto-Hipnose.mp3",
+    textos: [
+      "Quando a noite chega e o sono não vem, a cabeça costuma ficar mais agitada do que o dia inteiro. Você vira de um lado para o outro, olha o relógio, calcula quantas horas ainda dá para dormir, e fica cada vez mais difícil relaxar.",
+      "Gravei este áudio de auto-hipnose para essas noites. Ele tem cerca de 11 minutos e é para quem está com insônia e não consegue pegar no sono.",
+    ],
+    ouvir: "Ouça já na cama, com o volume baixo e, de preferência, com fones. Deixe tocar até o final. Se o sono vier antes, tudo bem.",
+    final: 'Se a insônia dura semanas, o áudio ajuda no momento, mas vale conversar com um profissional de saúde e entender o que está por trás. Escrevi sobre ansiedade, pânico e hipnose clínica no <a href="/blog/">blog</a>.',
+  },
+];
+
+function paginaAudio(a) {
+  return layout({
+    titulo: a.titulo,
+    descricao: a.descricao,
+    url: `/${a.slug}/`,
     corpoClasse: "pg-audio",
     conteudo: `<section class="blog-topo">
   <span class="sobretitulo">Áudio gratuito</span>
-  <h1>Fechando Abas</h1>
-  <p>Auto-hipnose para quem está com a cabeça cheia e não consegue desligar.</p>
+  <h1>${esc(a.nome)}</h1>
+  <p>${esc(a.sobre)}</p>
 </section>
 <section class="secao">
   <div class="audio-texto prosa">
-    <p>Você deita ou senta para descansar e a cabeça continua a mil. Um pensamento puxa outro, e de repente você está repassando a lista de amanhã ou uma conversa de anos atrás. Parece um navegador com abas demais abertas: você nem está lendo nenhuma, mas o computador inteiro fica lento.</p>
-    <p>Gravei este áudio para esse momento. É uma auto-hipnose guiada, de cerca de 8 minutos, para quem está com pensamentos intrusivos ou com coisas demais na cabeça e não consegue relaxar agora. A ideia é ir fechando essas abas uma a uma e dar um descanso para a mente.</p>
+    ${a.textos.map((t) => `<p>${t}</p>`).join("\n    ")}
     <p>Para receber, deixe seu e-mail abaixo. Você vai direto para a página onde pode ouvir e baixar o áudio, de graça.</p>
   </div>
   <form class="form-inscricao" method="POST" action="/api/audio">
+    <input type="hidden" name="audio" value="${a.slug}">
     <input type="checkbox" name="botcheck" class="escondido" tabindex="-1" autocomplete="off" aria-hidden="true">
     <label>Seu melhor e-mail<input type="email" name="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" maxlength="120" required></label>
     <button class="btn" type="submit">Receber o áudio</button>
@@ -556,29 +593,28 @@ function paginaAudio() {
 }
 
 // Página liberada depois do cadastro: não aparece no menu, no sitemap nem no Google
-function paginaAudioObrigado() {
-  const arquivo = "/audio/fechando-abas-971e985b5332.m4a";
+function paginaAudioObrigado(a) {
   return layout({
-    titulo: "Seu áudio: Fechando Abas",
-    url: "/auto-hipnose/obrigado/",
+    titulo: `Seu áudio: ${a.nome}`,
+    url: `/${a.slug}/obrigado/`,
     extraHead: '<meta name="robots" content="noindex">',
     corpoClasse: "pg-audio",
     conteudo: `<section class="blog-topo">
   <span class="sobretitulo">Tudo certo</span>
   <h1>Aqui está o seu áudio</h1>
-  <p>Procure um lugar onde ninguém te interrompa, use fones se puder e deixe tocar até o final.</p>
+  <p>${esc(a.ouvir)}</p>
 </section>
 <section class="secao">
   <div class="audio-card">
-    <audio controls preload="metadata" src="${arquivo}">Seu navegador não toca este áudio. Use o botão abaixo para baixar o arquivo.</audio>
+    <audio controls preload="metadata" src="${a.arquivo}">Seu navegador não toca este áudio. Use o botão abaixo para baixar o arquivo.</audio>
     <p class="audio-card__baixar">Se preferir guardar no celular para ouvir sem internet ou na hora em que precisar, é só baixar.</p>
     <div class="acoes acoes--centro">
-      <a class="btn" href="${arquivo}" download="Fechando-Abas-Auto-Hipnose.m4a">Baixar o áudio</a>
+      <a class="btn" href="${a.arquivo}" download="${a.baixar}">Baixar o áudio</a>
     </div>
     <p class="audio-card__nota">No iPhone, o arquivo fica salvo no app Arquivos. Não ouça enquanto dirige ou faz qualquer atividade que exija atenção. O áudio não substitui o acompanhamento com um profissional.</p>
   </div>
   <div class="audio-texto prosa">
-    <p>Se a cabeça cheia aparece com frequência, o áudio ajuda no momento, mas vale entender de onde ela vem. Escrevi sobre ansiedade, pânico e hipnose clínica no <a href="/blog/">blog</a>.</p>
+    <p>${a.final}</p>
   </div>
 </section>
 <script>
@@ -589,11 +625,36 @@ function paginaAudioObrigado() {
     try { if (navigator.sendBeacon) navigator.sendBeacon("/api/audio-evento", n); else fetch("/api/audio-evento", { method: "POST", body: n, keepalive: true }); } catch (e) {}
   }
   var a = document.querySelector(".audio-card audio");
-  if (a) a.addEventListener("play", function () { if (!ouviu) { ouviu = true; ev("ouviu"); } });
+  if (a) a.addEventListener("play", function () { if (!ouviu) { ouviu = true; ev("ouviu:${a.slug}"); } });
   var b = document.querySelector(".audio-card a[download]");
-  if (b) b.addEventListener("click", function () { ev("download"); });
+  if (b) b.addEventListener("click", function () { ev("download:${a.slug}"); });
 })();
 </script>`,
+  });
+}
+
+// Página "Áudios grátis" (menu): lista os áudios disponíveis
+function paginaAudios() {
+  return layout({
+    titulo: "Áudios gratuitos de auto-hipnose",
+    descricao: "Áudios de auto-hipnose gravados pelo Dr. Rodrigo Vieira para a mente cheia e para a insônia. Receba de graça deixando só o seu e-mail.",
+    url: "/audios/",
+    corpoClasse: "pg-audio",
+    conteudo: `<section class="blog-topo">
+  <span class="sobretitulo">Gratuitos</span>
+  <h1>Áudios de auto-hipnose</h1>
+  <p>Áudios que gravei para ouvir em casa. Escolha o que combina com o seu momento e receba deixando só o seu e-mail.</p>
+</section>
+<section class="secao">
+  <div class="audios-lista">
+    ${AUDIOS.map((a) => `<a class="audio-opcao" href="/${a.slug}/">
+      <span class="audio-opcao__tempo">${a.duracao}</span>
+      <strong>${esc(a.nome)}</strong>
+      <span>${esc(a.sobre)}</span>
+      <span class="audio-opcao__ir">Quero este áudio →</span>
+    </a>`).join("\n    ")}
+  </div>
+</section>`,
   });
 }
 
@@ -637,9 +698,10 @@ function paginaObrigado() {
 // Painel de visitas (endereço não divulgado; os números vêm de /api/visitas)
 function paginaVisitas() {
   // nomes legíveis para os endereços (o painel mostra o título no lugar do caminho)
-  const titulos = { "/": "Página inicial", "/blog/": "Blog", "/auto-hipnose/": "Áudio de auto-hipnose", "/auto-hipnose/obrigado/": "Áudio liberado (depois do cadastro)", "/inscreva-se/": "Formulário de inscrição", "/inscreva-se/obrigado/": "Inscrição enviada (obrigado)" };
+  const titulos = { "/": "Página inicial", "/blog/": "Blog", "/audios/": "Áudios gratuitos", "/auto-hipnose/": "Áudio Fechando Abas", "/auto-hipnose/obrigado/": "Fechando Abas liberado (depois do cadastro)", "/insonia/": "Áudio de insônia", "/insonia/obrigado/": "Insônia liberado (depois do cadastro)", "/inscreva-se/": "Formulário de inscrição", "/inscreva-se/obrigado/": "Inscrição enviada (obrigado)" };
   posts.forEach((p) => { titulos[p.url] = p.titulo; });
   const titulosJson = JSON.stringify(titulos).replace(/</g, "\\u003c");
+  const audiosJson = JSON.stringify(Object.fromEntries(AUDIOS.map((x) => [x.slug, x.nome]))).replace(/</g, "\\u003c");
   return layout({
     titulo: "Visitas do site",
     url: "/visitas/",
@@ -665,10 +727,10 @@ function paginaVisitas() {
   <div class="visitas-num" id="j-num"><p class="centro">Carregando…</p></div>
   <h2>Por convite <small>(últimos 30 dias · o nome vem do link ?de=nome que você gera no jogo)</small></h2>
   <ol class="visitas-pag" id="j-de"></ol>
-  <h2>Áudio Fechando Abas <small>(downloads = cliques no botão de baixar · e-mails = pessoas diferentes que pediram)</small></h2>
-  <div class="visitas-num" id="a-num"><p class="centro">Carregando…</p></div>
-  <h2>Quem pediu o áudio <small>(dado pessoal: use só para o que a pessoa autorizou)</small></h2>
-  <div class="acoes"><button class="btn btn--linha" type="button" id="a-copiar">Copiar e-mails</button><button class="btn btn--linha" type="button" id="a-csv">Baixar lista (CSV)</button></div>
+  <h2>Áudios gratuitos <small>(downloads = cliques no botão de baixar · e-mails = pessoas diferentes que pediram)</small></h2>
+  <div id="a-num"><p class="centro">Carregando…</p></div>
+  <h2>Quem pediu os áudios <small>(dado pessoal: use só para o que a pessoa autorizou)</small></h2>
+  <div class="acoes" id="a-acoes"></div>
   <ol class="visitas-pag" id="a-lista"></ol>
 </section>
 <script>
@@ -750,31 +812,44 @@ fetch("/api/visitas").then(function (r) { return r.json(); }).then(function (d) 
   }).catch(function () { document.getElementById("j-num").innerHTML = '<p class="centro">Não foi possível carregar os números do jogo.</p>'; });
 })();
 (function () {
+  var AUD = ${audiosJson};
   fetch("/api/audio").then(function (r) { if (!r.ok) throw new Error("sem acesso"); return r.json(); }).then(function (d) {
+    var slugs = Object.keys(AUD);
     function ini(n) { return new Date(Date.now() - (n - 1) * 864e5).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }); }
-    function ev(n, e) { var i = ini(n), t = 0; d.eventos.forEach(function (x) { if (x.evento === e && x.dia >= i) t += x.n; }); return t; }
-    function novos(n) { var i = ini(n), t = 0; d.pedidos.forEach(function (x) { if (x.dia >= i) t += 1; }); return t; }
-    document.getElementById("a-num").innerHTML = [["Hoje", 1], ["7 dias", 7], ["30 dias", 30], ["90 dias", 90]].map(function (b) {
-      return '<div><span>' + b[0] + '</span><strong>' + ev(b[1], "download") + '</strong><small>downloads · ' + novos(b[1]) + ' e-mails novos · ' + ev(b[1], "ouviu") + ' ouviram</small></div>';
+    function slugEv(e) { return e.indexOf(":") > -1 ? e.split(":")[1] : "auto-hipnose"; } // evento antigo, sem nome, é do primeiro áudio
+    function tipoEv(e) { return e.split(":")[0]; }
+    function ev(n, tipo, slug) { var i = ini(n), t = 0; d.eventos.forEach(function (x) { if (tipoEv(x.evento) === tipo && slugEv(x.evento) === slug && x.dia >= i) t += x.n; }); return t; }
+    function novos(n, slug) { var i = ini(n), t = 0; d.pedidos_audio.forEach(function (x) { if (x.audio === slug && x.dia >= i) t += 1; }); return t; }
+    document.getElementById("a-num").innerHTML = slugs.map(function (sl) {
+      return '<h3>' + esc(AUD[sl]) + '</h3><div class="visitas-num">' + [["Hoje", 1], ["7 dias", 7], ["30 dias", 30], ["90 dias", 90]].map(function (b) {
+        return '<div><span>' + b[0] + '</span><strong>' + ev(b[1], "download", sl) + '</strong><small>downloads · ' + novos(b[1], sl) + ' e-mails novos · ' + ev(b[1], "ouviu", sl) + ' ouviram</small></div>';
+      }).join("") + '</div>';
     }).join("");
-    var L = d.pedidos;
+    var L = d.pedidos, porEmail = {};
+    d.pedidos_audio.forEach(function (x) { (porEmail[x.email] = porEmail[x.email] || []).push(x.audio); });
+    function nomesAud(email) { return (porEmail[email] || []).map(function (s) { return AUD[s] || s; }).join(", "); }
     function data(x) { return new Date(x).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }); }
     document.getElementById("a-lista").innerHTML = L.length ? L.map(function (x) {
-      return '<li><span>' + (x.nome ? esc(x.nome) + ' · ' : '') + esc(x.email) + '</span><b>' + data(x.criado) + (x.pedidos > 1 ? ' <small>' + x.pedidos + ' pedidos</small>' : '') + '</b></li>';
-    }).join("") : "<li>Ainda ninguém pediu o áudio.</li>";
-    document.getElementById("a-copiar").onclick = function () {
-      var txt = L.map(function (x) { return x.email; }).join(", "), bt = this;
-      function ok() { bt.textContent = "E-mails copiados"; setTimeout(function () { bt.textContent = "Copiar e-mails"; }, 2500); }
+      return '<li><span>' + (x.nome ? esc(x.nome) + ' · ' : '') + esc(x.email) + '</span><b>' + data(x.criado) + ' <small>' + esc(nomesAud(x.email)) + '</small></b></li>';
+    }).join("") : "<li>Ainda ninguém pediu os áudios.</li>";
+    function copiar(emails, bt, rot) {
+      var txt = emails.join(", ");
+      function ok() { bt.textContent = "E-mails copiados"; setTimeout(function () { bt.textContent = rot; }, 2500); }
       if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok); else { var t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); ok(); }
-    };
+    }
     function cel(v) { v = String(v == null ? "" : v); if (/^[=+@-]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
-    document.getElementById("a-csv").onclick = function () {
+    function botao(rot, fn) { var b = document.createElement("button"); b.className = "btn btn--linha"; b.type = "button"; b.textContent = rot; b.onclick = function () { fn(b, rot); }; document.getElementById("a-acoes").appendChild(b); }
+    botao("Copiar todos os e-mails", function (b, r) { copiar(L.map(function (x) { return x.email; }), b, r); });
+    slugs.forEach(function (sl) {
+      botao("Copiar e-mails: " + AUD[sl], function (b, r) { copiar(d.pedidos_audio.filter(function (x) { return x.audio === sl; }).map(function (x) { return x.email; }), b, r); });
+    });
+    botao("Baixar lista (CSV)", function () {
       var nl = String.fromCharCode(13, 10);
-      var linhas = [["Nome", "E-mail", "Primeiro pedido", "Último pedido", "Pedidos"]].concat(L.map(function (x) { return [x.nome, x.email, data(x.criado), data(x.ultimo), x.pedidos]; }));
+      var linhas = [["Nome", "E-mail", "Áudios", "Primeiro pedido", "Último pedido", "Pedidos"]].concat(L.map(function (x) { return [x.nome, x.email, nomesAud(x.email), data(x.criado), data(x.ultimo), x.pedidos]; }));
       var blob = new Blob(["\ufeff" + linhas.map(function (l) { return l.map(cel).join(";"); }).join(nl)], { type: "text/csv;charset=utf-8" });
-      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pedidos-audio-fechando-abas.csv"; document.body.appendChild(a); a.click(); a.remove();
-    };
-  }).catch(function () { document.getElementById("a-num").innerHTML = '<p class="centro">Não foi possível carregar os números do áudio. Se a senha do painel não estiver cadastrada, os e-mails ficam bloqueados de propósito.</p>'; });
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pedidos-audios.csv"; document.body.appendChild(a); a.click(); a.remove();
+    });
+  }).catch(function () { document.getElementById("a-num").innerHTML = '<p class="centro">Não foi possível carregar os números dos áudios. Se a senha do painel não estiver cadastrada, os e-mails ficam bloqueados de propósito.</p>'; });
 })();
 </script>`,
   });
@@ -800,14 +875,17 @@ posts.forEach((p) => {
 gravar("index.html", paginaInicial(posts));
 gravar("blog/index.html", paginaBlog(posts));
 posts.forEach((p) => gravar(`blog/${p.slug}/index.html`, paginaPost(p, posts)));
-gravar("auto-hipnose/index.html", paginaAudio());
-gravar("auto-hipnose/obrigado/index.html", paginaAudioObrigado());
+gravar("audios/index.html", paginaAudios());
+AUDIOS.forEach((a) => {
+  gravar(`${a.slug}/index.html`, paginaAudio(a));
+  gravar(`${a.slug}/obrigado/index.html`, paginaAudioObrigado(a));
+});
 gravar("inscreva-se/index.html", paginaInscricao());
 gravar("inscreva-se/obrigado/index.html", paginaObrigado());
 gravar("visitas/index.html", paginaVisitas());
 gravar("404.html", pagina404());
 
-const urls = ["/", "/blog/", "/auto-hipnose/", "/inscreva-se/", ...posts.map((p) => p.url)];
+const urls = ["/", "/blog/", "/audios/", ...AUDIOS.map((a) => `/${a.slug}/`), "/inscreva-se/", ...posts.map((p) => p.url)];
 gravar("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${abs(u)}</loc></url>`).join("\n")}\n</urlset>\n`);
 gravar("robots.txt", `User-agent: *\nDisallow: /admin/\nDisallow: /visitas/\nSitemap: ${abs("/sitemap.xml")}\n`);
 

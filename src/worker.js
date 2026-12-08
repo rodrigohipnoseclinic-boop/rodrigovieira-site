@@ -3,9 +3,9 @@
 // GET  /api/visitas  (com senha)                                                          -> últimos 90 dias
 // POST /api/jogo  { e: "abriu|jogou|instalou|fase|cena|nivel", de: "convite" }            -> soma um evento do jogo (anônimo)
 // GET  /api/jogo  (com senha)                                                             -> eventos dos últimos 90 dias
-// POST /api/audio  (formulário nome+e-mail da página /auto-hipnose/)                      -> guarda o pedido e vai para a página do áudio
+// POST /api/audio  (formulário de e-mail das páginas dos áudios; campo "audio" = nome do áudio)  -> guarda o pedido e vai para a página do áudio
 // GET  /api/audio  (com senha)                                                            -> e-mails e contagens do áudio
-// POST /api/audio-evento  "ouviu" | "download"                                             -> soma um evento do áudio (anônimo)
+// POST /api/audio-evento  "ouviu:nome-do-audio" | "download:nome-do-audio"                  -> soma um evento do áudio (anônimo)
 // /visitas/ e /admin/ (com senha)                                                         -> painel de visitas e editor do blog
 const FUSO = "America/Sao_Paulo";
 const hoje = (d = new Date()) => d.toLocaleDateString("en-CA", { timeZone: FUSO }); // AAAA-MM-DD
@@ -124,7 +124,10 @@ async function listarJogo(env) {
   return Response.json(r.results, { headers: { "Cache-Control": "private, no-store" } });
 }
 
-// ---------- áudio "Fechando Abas": cadastro por e-mail e contagem de quem ouviu e baixou ----------
+// ---------- áudios gratuitos: cadastro por e-mail e contagem de quem ouviu e baixou ----------
+// Para incluir outro áudio: acrescente aqui o endereço da página liberada (e o mesmo nome em build.mjs).
+const AUDIOS = { "auto-hipnose": "/auto-hipnose/obrigado/", "insonia": "/insonia/obrigado/" };
+const AUDIO_PADRAO = "auto-hipnose"; // pedidos e eventos antigos, sem nome de áudio, são deste
 const EVENTOS_AUDIO = new Set(["ouviu", "download"]);
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 let tabelasAudio = false;
@@ -137,43 +140,58 @@ async function garantirTabelasAudio(env) {
     env.visitas.prepare(
       "CREATE TABLE IF NOT EXISTS audio_eventos (dia TEXT NOT NULL, evento TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, evento))",
     ),
+    env.visitas.prepare(
+      "CREATE TABLE IF NOT EXISTS audio_pedidos_por_audio (email TEXT NOT NULL, audio TEXT NOT NULL, dia TEXT NOT NULL, criado TEXT NOT NULL, ultimo TEXT NOT NULL, pedidos INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (email, audio))",
+    ),
   ]);
   tabelasAudio = true;
 }
 async function pedirAudio(req, env) {
+  let f = null;
+  try { f = await req.formData(); } catch {}
+  const pedido = String((f && f.get("audio")) || AUDIO_PADRAO);
+  const slug = Object.hasOwn(AUDIOS, pedido) ? pedido : AUDIO_PADRAO;
   const ir = (rota) => Response.redirect(new URL(rota, req.url).href, 303);
-  let f;
-  try { f = await req.formData(); } catch { return ir("/auto-hipnose/"); }
+  if (!f) return ir("/" + slug + "/");
   if (f.get("botcheck")) return ir("/"); // campo escondido preenchido: é robô
   const nome = String(f.get("nome") || "").trim().slice(0, 80);
   const email = String(f.get("email") || "").trim().toLowerCase().slice(0, 120);
-  if (!EMAIL_OK.test(email)) return ir("/auto-hipnose/"); // nome é opcional; a autorização vem do aviso ao lado do botão
+  if (!EMAIL_OK.test(email)) return ir("/" + slug + "/"); // nome é opcional; a autorização vem do aviso ao lado do botão
   try {
     await garantirTabelasAudio(env);
-    await env.visitas.prepare(
-      "INSERT INTO audio_pedidos (email, nome, dia, criado, ultimo, pedidos) VALUES (?1, ?2, ?3, ?4, ?4, 1) ON CONFLICT(email) DO UPDATE SET pedidos = pedidos + 1, ultimo = ?4",
-    ).bind(email, nome, hoje(), new Date().toISOString()).run();
+    const agora = new Date().toISOString();
+    const dia = hoje();
+    await env.visitas.batch([
+      env.visitas.prepare(
+        "INSERT INTO audio_pedidos (email, nome, dia, criado, ultimo, pedidos) VALUES (?1, ?2, ?3, ?4, ?4, 1) ON CONFLICT(email) DO UPDATE SET pedidos = pedidos + 1, ultimo = ?4",
+      ).bind(email, nome, dia, agora),
+      env.visitas.prepare(
+        "INSERT INTO audio_pedidos_por_audio (email, audio, dia, criado, ultimo, pedidos) VALUES (?1, ?2, ?3, ?4, ?4, 1) ON CONFLICT(email, audio) DO UPDATE SET pedidos = pedidos + 1, ultimo = ?4",
+      ).bind(email, slug, dia, agora),
+    ]);
   } catch (e) { console.error("audio_pedidos", e); } // se falhar, a pessoa ainda recebe o áudio
-  return ir("/auto-hipnose/obrigado/");
+  return ir(AUDIOS[slug]);
 }
 async function registrarAudio(req, env) {
   if (ROBO.test(req.headers.get("user-agent") || "")) return new Response(null, { status: 204 });
-  const evento = (await req.text()).slice(0, 20).trim();
-  if (!EVENTOS_AUDIO.has(evento)) return new Response(null, { status: 400 });
+  const [tipo, resto] = (await req.text()).slice(0, 40).trim().split(":");
+  const slug = resto || AUDIO_PADRAO;
+  if (!EVENTOS_AUDIO.has(tipo) || !Object.hasOwn(AUDIOS, slug)) return new Response(null, { status: 400 });
   await garantirTabelasAudio(env);
   await env.visitas.prepare(
     "INSERT INTO audio_eventos (dia, evento, n) VALUES (?1, ?2, 1) ON CONFLICT(dia, evento) DO UPDATE SET n = n + 1",
-  ).bind(hoje(), evento).run();
+  ).bind(hoje(), tipo + ":" + slug).run();
   return new Response(null, { status: 204 });
 }
 async function listarAudio(env) {
   await garantirTabelasAudio(env);
   const inicio = hoje(new Date(Date.now() - 89 * 864e5));
-  const [p, e] = await env.visitas.batch([
+  const [p, pa, e] = await env.visitas.batch([
     env.visitas.prepare("SELECT nome, email, dia, criado, ultimo, pedidos FROM audio_pedidos ORDER BY criado DESC LIMIT 5000"),
+    env.visitas.prepare("SELECT email, audio, dia, criado, ultimo, pedidos FROM audio_pedidos_por_audio ORDER BY criado DESC LIMIT 10000"),
     env.visitas.prepare("SELECT dia, evento, n FROM audio_eventos WHERE dia >= ?1").bind(inicio),
   ]);
-  return Response.json({ pedidos: p.results, eventos: e.results }, { headers: { "Cache-Control": "private, no-store" } });
+  return Response.json({ pedidos: p.results, pedidos_audio: pa.results, eventos: e.results }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 async function listar(env) {

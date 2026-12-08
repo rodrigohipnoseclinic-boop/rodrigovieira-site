@@ -48,3 +48,12 @@ CREATE TABLE IF NOT EXISTS audio_eventos (
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (dia, evento)
 );
+CREATE TABLE IF NOT EXISTS audio_pedidos_por_audio (
+  email TEXT NOT NULL,
+  audio TEXT NOT NULL,
+  dia TEXT NOT NULL,
+  criado TEXT NOT NULL,
+  ultimo TEXT NOT NULL,
+  pedidos INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (email, audio)
+);

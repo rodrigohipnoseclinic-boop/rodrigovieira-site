@@ -392,3 +392,10 @@ p{margin:0 0 1em}
 .audio-texto{max-width:680px;margin:0 auto 2rem}
 .audio-card__baixar{margin:0 0 1.2rem}
 .form-inscricao__aviso{font-size:.82rem;line-height:1.45;opacity:.75;margin:0;text-align:center}
+.secao--visitas h3{font-size:1.05rem;margin:1.4rem 0 .5rem}
+.audios-lista{max-width:720px;margin:0 auto;display:grid;gap:1rem}
+.audio-opcao{display:grid;gap:.35rem;background:#fff;border-radius:var(--raio);box-shadow:var(--sombra);padding:clamp(1.2rem,4vw,1.8rem);text-decoration:none;color:inherit}
+.audio-opcao strong{font-size:1.25rem}
+.audio-opcao__tempo{font-size:.8rem;opacity:.7}
+.audio-opcao__ir{margin-top:.4rem;font-weight:600;color:var(--c-principal)}
+.audio-opcao:hover,.audio-opcao:focus-visible{outline:2px solid var(--c-principal);outline-offset:2px}
